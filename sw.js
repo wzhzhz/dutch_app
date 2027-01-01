@@ -1,6 +1,6 @@
 // 离线使用：有网用最新版，没网或网太慢时用上次缓存的版本
 const CACHE = 'woordje';
-const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'store.js', 'config.js', 'sync.js', 'app.js',
+const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'suggest.js', 'store.js', 'config.js', 'sync.js', 'app.js',
   'manifest.webmanifest', 'icons/180.png', 'icons/192.png', 'icons/512.png'];
 
 self.addEventListener('install', e => {

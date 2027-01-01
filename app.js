@@ -202,6 +202,46 @@ async function importBackup(e) {
   } catch { alert('导入失败：这不是有效的备份文件。'); }
 }
 
+// ---------- 英文建议 ----------
+// 输入荷兰语后停一下就查，点一个建议填进英文框；不点就自己输入
+function suggestBox(nl, en) {
+  const note = h('p', { className: 'muted', role: 'status' }), chips = h('div', { className: 'row' });
+  const box = h('div', { className: 'stack', hidden: true }, note, chips);
+  let timer, ctl, asked = nl.value.trim();
+  const mark = () => chips.querySelectorAll('button').forEach(b => { b.ariaPressed = String(b.textContent === en.value.trim()); });
+
+  async function ask() {
+    clearTimeout(timer);
+    const text = nl.value.trim();
+    if (!nl.isConnected || text === asked) return;
+    asked = text;
+    if (ctl) ctl.abort();
+    chips.replaceChildren();
+    box.hidden = !Logic.words(text).length || text.length > 300;
+    if (box.hidden) return;
+    const mine = ctl = new AbortController();
+    note.textContent = '正在查英文…';
+    const late = setTimeout(() => mine.abort(), 10000);
+    const { items, problem } = await Suggest.find(text, mine.signal);
+    clearTimeout(late);
+    if (ctl !== mine || nl.value.trim() !== text) return; // 已经在输入别的了
+    if (problem) asked = null; // 没查全，下次可以重试
+    note.textContent = items.length ? '英文建议，点一下填入（来自 Wiktionary 和 MyMemory）'
+      : problem === 'quota' ? '今天的免费翻译次数用完了，请自己输入英文。'
+      : problem ? '现在查不到建议，请自己输入英文。' : '没有找到建议，请自己输入英文。';
+    chips.replaceChildren(...items.map(t => btn(t, () => { en.value = t; mark(); }, 'chip', { lang: 'en' })));
+    mark();
+  }
+  nl.addEventListener('input', () => {
+    clearTimeout(timer);
+    // 句子等久一点再查，免得没写完就浪费免费额度
+    timer = setTimeout(ask, Suggest.lookup(nl.value) ? 500 : 1000);
+  });
+  en.addEventListener('focus', ask);
+  en.addEventListener('input', mark);
+  return box;
+}
+
 // ---------- list 详情 ----------
 function entryForm(entry, submitText, onSave, onCancel) {
   const nl = h('input', { value: entry.nl, lang: 'nl', autocapitalize: 'off', spellcheck: false });
@@ -217,7 +257,7 @@ function entryForm(entry, submitText, onSave, onCancel) {
   } },
     h('div', { className: 'fields' },
       h('label', {}, '荷兰语（单词或句子）', nl), h('label', {}, '英文', en), h('label', {}, '中文', zh)),
-    error,
+    suggestBox(nl, en), error,
     h('div', { className: 'row' }, h('button', { className: 'primary' }, submitText),
       onCancel && btn('取消', onCancel)));
   form.focusFirst = () => nl.focus();

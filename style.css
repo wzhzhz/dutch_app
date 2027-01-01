@@ -44,6 +44,8 @@ label input, label textarea { font-size: 16px; color: var(--ink); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .fields { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
 .fields > :first-child { grid-column: 1 / -1; }
+button.chip { min-height: 40px; padding: 6px 14px; border-radius: 20px; background: var(--tint); border-color: transparent; text-align: left; overflow-wrap: anywhere; }
+button.chip[aria-pressed=true] { border-color: var(--blue); font-weight: 600; }
 .tile { display: block; width: 100%; text-align: left; padding: 16px; border-radius: 14px; }
 .tile strong { display: block; font-size: 18px; overflow-wrap: anywhere; }
 .modes { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
